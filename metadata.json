@@ -1,0 +1,8 @@
+{
+  "name": "MySermon AI",
+  "description": "Assistant de préparation de prédications, notes bibliques et accompagnement pastoral avec orchestration Gemini et OpenAI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
