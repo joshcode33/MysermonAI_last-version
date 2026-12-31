@@ -1,0 +1,9 @@
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+docs/
+scripts/
+tests/
+skills-lock.json
+.env*
