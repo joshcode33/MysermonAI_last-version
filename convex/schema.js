@@ -1,13 +1,12 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { authTables } from "@convex-dev/auth/server";
 
 const licenseStatus = v.union(v.literal("public_domain"), v.literal("licensed"), v.literal("demo"));
 const role = v.union(v.literal("owner"), v.literal("admin"), v.literal("editor"), v.literal("viewer"));
 const plan = v.union(v.literal("free"), v.literal("pro"), v.literal("church"));
 
 export default defineSchema({
-  ...authTables,
+  users: defineTable({ displayName: v.string() }),
 
   profiles: defineTable({
     userId: v.id("users"),

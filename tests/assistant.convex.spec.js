@@ -1,8 +1,23 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
-import { describe, expect, it } from "vitest";
+import { registerCore, sessionIdentity } from "@convex-dev/auth/test";
+import { registerPassword } from "@convex-dev/auth/components/password/test";
+import { registerUsername } from "@convex-dev/auth/components/username/test";
+import { describe, expect, it, vi } from "vitest";
 import schema from "../convex/schema.js";
 import { api, internal } from "../convex/_generated/api.js";
+
+vi.mock("password-hash-wasm/argon2id", () => ({
+  hashPassword: async (password) => `test-hash:${password}`,
+  verifyPassword: async (password, hash) => hash === `test-hash:${password}`,
+}));
+vi.mock("password-hash-wasm/scrypt", () => ({
+  verifyPassword: async () => false,
+}));
+
+if (!process.env.CONVEX_CLOUD_URL) {
+  process.env.CONVEX_CLOUD_URL = "https://test.convex.cloud";
+}
 
 const modules = import.meta.glob("../convex/**/*.js");
 
@@ -29,22 +44,33 @@ const sermonContent = {
   relatedReferences: [],
 };
 
-async function createUser(t, name) {
-  return await t.run((ctx) => ctx.db.insert("users", { name }));
+function registerAuthComponents(t) {
+  registerCore(t);
+  registerPassword(t);
+  registerUsername(t);
 }
 
-function asUser(t, userId) {
-  return t.withIdentity({
-    subject: String(userId),
-    tokenIdentifier: String(userId),
-    issuer: "https://test.example",
+async function createUser(t, username) {
+  const result = await t.mutation(api.auth.signUpWithUsernamePassword, {
+    username,
+    password: "correct horse battery staple",
   });
+  if (result.status !== "complete") {
+    throw new Error(`Test user sign-up failed: ${result.userError.error}`);
+  }
+  return result.tokens;
+}
+
+function asUser(t, tokens) {
+  return t.withIdentity(sessionIdentity(tokens));
 }
 
 describe("assistant Convex ownership", () => {
   it("searches and returns exact fixture verses and flags absent references", async () => {
     const t = convexTest(schema, modules);
-    const userId = await createUser(t, "Reader");
+    registerAuthComponents(t);
+    const user = await createUser(t, "Reader");
+    const userId = user.userId;
     const translationId = await t.run(async (ctx) => {
       const id = await ctx.db.insert("bibleTranslations", {
         code: "FIX",
@@ -109,8 +135,11 @@ describe("assistant Convex ownership", () => {
 
   it("limits conversation listings and thread loading to the owning account", async () => {
     const t = convexTest(schema, modules);
-    const ownerId = await createUser(t, "Owner");
-    const otherId = await createUser(t, "Other");
+    registerAuthComponents(t);
+    const owner = await createUser(t, "Owner");
+    const other = await createUser(t, "Other");
+    const ownerId = owner.userId;
+    const otherId = other.userId;
     const now = 1_700_000_000_000;
     const ownerThread = await t.run((ctx) => ctx.db.insert("assistantThreads", {
       userId: ownerId,
@@ -128,9 +157,9 @@ describe("assistant Convex ownership", () => {
     }));
 
     expect(await t.query(api.assistant.conversations, {})).toEqual([]);
-    expect((await asUser(t, ownerId).query(api.assistant.conversations, {})).map(({ title }) => title))
+    expect((await asUser(t, owner).query(api.assistant.conversations, {})).map(({ title }) => title))
       .toEqual(["Owner thread"]);
-    await expect(asUser(t, otherId).query(internal.assistant.loadThread, {
+    await expect(asUser(t, other).query(internal.assistant.loadThread, {
       threadId: ownerThread,
       userId: otherId,
     })).rejects.toThrow("Conversation introuvable.");
@@ -138,8 +167,10 @@ describe("assistant Convex ownership", () => {
 
   it("saves a validated sermon to its owner and hides it from other accounts", async () => {
     const t = convexTest(schema, modules);
-    const ownerId = await createUser(t, "Owner");
-    const otherId = await createUser(t, "Other");
+    registerAuthComponents(t);
+    const owner = await createUser(t, "Owner");
+    const other = await createUser(t, "Other");
+    const ownerId = owner.userId;
     const sermonId = await t.mutation(internal.assistant.saveSermonInternal, {
       userId: ownerId,
       title: sermonContent.title,
@@ -150,9 +181,9 @@ describe("assistant Convex ownership", () => {
       model: "fixture",
     });
 
-    expect(await asUser(t, ownerId).query(api.sermons.get, { id: sermonId })).not.toBeNull();
-    expect(await asUser(t, otherId).query(api.sermons.get, { id: sermonId })).toBeNull();
-    expect((await asUser(t, otherId).query(api.sermons.list, {})).map(({ id }) => id))
+    expect(await asUser(t, owner).query(api.sermons.get, { id: sermonId })).not.toBeNull();
+    expect(await asUser(t, other).query(api.sermons.get, { id: sermonId })).toBeNull();
+    expect((await asUser(t, other).query(api.sermons.list, {})).map(({ id }) => id))
       .not.toContain(sermonId);
   });
 });

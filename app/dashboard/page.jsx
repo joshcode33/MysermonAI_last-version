@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { useMutation, useQuery } from "@/lib/localConvex";
+import { useMutation, useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import AppShell from "@/components/AppShell";
 

@@ -1,7 +1,10 @@
-"use client";
-
-import { LocalConvexProvider } from "@/lib/localConvex";
+import { Suspense } from "react";
+import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 
 export default function ConvexClientProvider({ children }) {
-  return <LocalConvexProvider>{children}</LocalConvexProvider>;
+  return (
+    <Suspense>
+      <ConvexAuthNextjsServerProvider>{children}</ConvexAuthNextjsServerProvider>
+    </Suspense>
+  );
 }

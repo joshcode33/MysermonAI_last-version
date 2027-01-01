@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useAction, useMutation, useQuery } from "@/lib/localConvex";
+import { useAction, useMutation, useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import AppShell from "@/components/AppShell";
 import ModelSelector from "@/components/ModelSelector";

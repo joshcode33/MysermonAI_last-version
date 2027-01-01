@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { useMutation, useQuery } from "@/lib/localConvex";
+import { useMutation, useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import AppShell from "@/components/AppShell";
 import SectionEditor from "@/components/SectionEditor";

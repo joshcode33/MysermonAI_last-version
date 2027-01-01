@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMutation, useQuery } from "@/lib/localConvex";
+import { useMutation, useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import NoteAiPanel from "@/components/NoteAiPanel";
 

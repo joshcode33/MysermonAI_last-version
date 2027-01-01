@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@/lib/localConvex";
+import { useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import AppShell from "@/components/AppShell";
 

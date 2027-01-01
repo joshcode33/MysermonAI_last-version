@@ -3,13 +3,13 @@ import { proposeSection } from "@/convex/lib/ai/section.js";
 import { AiError, publicMessage } from "@/convex/lib/ai/errors.js";
 import { classifyComplexity, routeModel } from "@/lib/ai/router.js";
 import { createRoutedProvider } from "@/lib/ai/providers.js";
+import { requireConvexAuthentication } from "@/lib/convexRouteAuth";
 
 export const runtime = "nodejs";
 
 export async function POST(request) {
-  if (request.cookies.get("mysermon_session")?.value !== "1") {
-    return NextResponse.json({ code: "unauthenticated", message: "Connexion requise." }, { status: 401 });
-  }
+  const authFailure = await requireConvexAuthentication();
+  if (authFailure) return authFailure;
 
   let body;
   try {

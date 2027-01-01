@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAction } from "@/lib/localConvex";
+import { useAction } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import ModelSelector from "@/components/ModelSelector";
 import { errorMessage } from "@/lib/sermonForm";

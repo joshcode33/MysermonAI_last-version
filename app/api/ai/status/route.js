@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { MODEL_CHOICES } from "@/lib/ai/models.js";
+import { requireConvexAuthentication } from "@/lib/convexRouteAuth";
 
 export const runtime = "nodejs";
 
-export async function GET(request) {
-  if (request.cookies.get("mysermon_session")?.value !== "1") {
-    return NextResponse.json({ code: "unauthenticated", message: "Connexion requise." }, { status: 401 });
-  }
+export async function GET() {
+  const authFailure = await requireConvexAuthentication();
+  if (authFailure) return authFailure;
 
   return NextResponse.json({
     providers: {

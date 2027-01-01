@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAction } from "@/lib/localConvex";
+import { useAction } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import { SERMON_TYPES } from "@/convex/lib/sermonTypes";
 import { buildGenerationParams, errorMessage } from "@/lib/sermonForm";

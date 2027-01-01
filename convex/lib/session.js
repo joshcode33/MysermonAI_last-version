@@ -16,7 +16,7 @@ export async function ensureProfile(ctx, userId) {
   const user = await ctx.db.get(userId);
   const id = await ctx.db.insert("profiles", {
     userId,
-    displayName: user?.name || (user?.email ? user.email.split("@")[0] : "Utilisateur"),
+    displayName: user?.displayName || user?.name || (user?.email ? user.email.split("@")[0] : "Utilisateur"),
     language: "fr",
     plan: "free",
     sermonCount: 0,

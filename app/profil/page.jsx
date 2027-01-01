@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery } from "@/lib/localConvex";
+import { useMutation, useQuery } from "@/lib/convex";
 import { api } from "@/lib/localApi";
 import AppShell from "@/components/AppShell";
 import { errorMessage } from "@/lib/sermonForm";
@@ -12,7 +12,7 @@ export default function ProfilPage() {
   return (
     <AppShell>
       <h1 className="text-3xl font-bold text-slate-900">Profil et paramètres</h1>
-      <p className="mt-1 text-sm text-slate-500">{viewer?.email} · Offre {viewer?.planLabel}</p>
+      <p className="mt-1 text-sm text-slate-500">@{viewer?.username} · Offre {viewer?.planLabel}</p>
       <ProfileForm key={viewer?.profile?._id ?? "none"} profile={viewer?.profile} />
     </AppShell>
   );

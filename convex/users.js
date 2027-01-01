@@ -1,9 +1,24 @@
 import { query, mutation, internalMutation } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ensureProfile, requireUserId } from "./lib/session.js";
 import { PLANS, DEFAULT_PLAN, periodKey } from "./lib/plans.js";
+
+export const createUser = internalMutation({
+  args: {
+    method: v.object({
+      name: v.literal("usernamePassword"),
+      profile: v.object({}),
+    }),
+  },
+  returns: v.id("users"),
+  handler: async (ctx) => {
+    const userId = await ctx.db.insert("users", { displayName: "Utilisateur" });
+    await ensureProfile(ctx, userId);
+    return userId;
+  },
+});
 
 export const viewer = query({
   args: {},
@@ -11,6 +26,7 @@ export const viewer = query({
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
     const user = await ctx.db.get(userId);
+    const username = await ctx.runQuery(components.authUsername.public.getUsername, { userId });
     const profile = await ctx.db.query("profiles").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
     const plan = profile?.plan ?? DEFAULT_PLAN;
     const counter = await ctx.db
@@ -20,6 +36,7 @@ export const viewer = query({
     return {
       id: userId,
       email: user?.email ?? null,
+      username,
       profile, // null tant que ensureProfile n'a pas tourné
       plan,
       planLabel: PLANS[plan].label,
